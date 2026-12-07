@@ -324,35 +324,38 @@ export function Inbox({
             (tab === 'done' || tab === 'spam') && search === null && 'is-quiet',
           )}
           ref={listRef}
-          role="list"
         >
           {/* While the calls load, the headings stand over the skeleton rows (no jump when they arrive). */}
           {(frame.columnHeads || (waiting && rest.onSelect)) && (
             <ListHead tab={tab} searching={search !== null} total={list.length} bulk={bulk} ref={setHead} />
           )}
-          <div ref={topRef} className="ib-spacer" style={{ height: before }} aria-hidden="true" />
-          {!waiting &&
-            items.map(item => {
-              const c = list[item.index]!
-              return (
-                <Row
-                  key={c.id}
-                  {...handlers}
-                  tab={tab}
-                  search={search}
-                  call={c}
-                  segments={segments.get(c.id) ?? NO_SEGMENTS}
-                  isCursor={cursor === c.id}
-                  selected={selected.has(c.id)}
-                  group={groups.get(c.id)}
-                  motion={leaving === c.id ? 'leaving' : entering === c.id ? 'entering' : null}
-                  index={item.index}
-                  setSize={list.length}
-                  measure={virtualizer.measureElement}
-                />
-              )
-            })}
-          <div className="ib-spacer" style={{ height: after }} aria-hidden="true" />
+          {/* The list itself: only the rows, so a list never contains the headings (their select-all checkbox) or
+              the loading and empty states, which break the list's required children (rule 20, design principles). */}
+          <div role="list">
+            <div ref={topRef} className="ib-spacer" style={{ height: before }} aria-hidden="true" />
+            {!waiting &&
+              items.map(item => {
+                const c = list[item.index]!
+                return (
+                  <Row
+                    key={c.id}
+                    {...handlers}
+                    tab={tab}
+                    search={search}
+                    call={c}
+                    segments={segments.get(c.id) ?? NO_SEGMENTS}
+                    isCursor={cursor === c.id}
+                    selected={selected.has(c.id)}
+                    group={groups.get(c.id)}
+                    motion={leaving === c.id ? 'leaving' : entering === c.id ? 'entering' : null}
+                    index={item.index}
+                    setSize={list.length}
+                    measure={virtualizer.measureElement}
+                  />
+                )
+              })}
+            <div className="ib-spacer" style={{ height: after }} aria-hidden="true" />
+          </div>
           {waiting ? (
             <Loading
               what={t('inbox.yourCalls')}

@@ -195,25 +195,27 @@ export function Contacts({ menu, toast, openCall, runUndoable }: Props) {
                 listView.fadeIn && 'ld-rows-in',
               )}
               ref={listRef}
-              role="list"
-              aria-label={t('contacts.title')}
             >
               {/* The headings stand over the skeleton, the rows and the empty state alike (as in the inbox). */}
               <ColumnHeads
                 className="ct-cols"
                 labels={(withCompany ? CONTACT_COLUMNS : COLUMNS_WITHOUT_COMPANY).map(key => t(key))}
               />
-              {!waiting &&
-                rows.map(row => (
-                  <Row
-                    key={row.contact.id}
-                    row={row}
-                    isCursor={cursor === row}
-                    withCompany={withCompany}
-                    onOpen={() => page.open(row.contact.id)}
-                    onHover={() => page.hover(row.contact.id)}
-                  />
-                ))}
+              {/* Only the rows are the list (as in the inbox): the headings and the loading and empty states stay out,
+                  so the list contains nothing but listitems (rule 20, design principles). */}
+              <div role="list" aria-label={t('contacts.title')}>
+                {!waiting &&
+                  rows.map(row => (
+                    <Row
+                      key={row.contact.id}
+                      row={row}
+                      isCursor={cursor === row}
+                      withCompany={withCompany}
+                      onOpen={() => page.open(row.contact.id)}
+                      onHover={() => page.hover(row.contact.id)}
+                    />
+                  ))}
+              </div>
               {waiting ? (
                 <Loading
                   what={t('contacts.title')}
