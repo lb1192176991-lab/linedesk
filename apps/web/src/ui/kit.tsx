@@ -76,9 +76,9 @@ export function Note({ tone = 'neutral', title, action, role, id, className, chi
   )
 }
 
-export function Kbd({ keys, className }: { keys: string[]; className?: string }) {
+export function Kbd({ keys, className, ariaHidden }: { keys: string[]; className?: string; ariaHidden?: boolean }) {
   return (
-    <span className={cx('k-kbds', className)}>
+    <span className={cx('k-kbds', className)} aria-hidden={ariaHidden ? true : undefined}>
       {keys.map(k => (
         <kbd key={k} className="k-kbd">
           {k}
@@ -128,7 +128,7 @@ export function Button({
     >
       {busy ? <Spinner /> : icon && <Icon name={icon} size={size === 'sm' ? 14 : 16} />}
       {children ? <span>{children}</span> : null}
-      {shortcut && !busy && <Kbd keys={shortcut} />}
+      {shortcut && !busy && <Kbd keys={shortcut} ariaHidden />}
     </button>
   )
 }
